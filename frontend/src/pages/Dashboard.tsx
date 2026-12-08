@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../services/api'
+import {
+  getSeenThoughts,
+  pickUnseenLocalThought,
+  popPrefetchedThought,
+  recordSeenThought,
+  savePrefetchedThought,
+} from '../services/thoughts'
 import { loadVideo } from '../services/videoStore'
 
 interface Tile {
@@ -10,30 +17,85 @@ interface Tile {
   status?: string
 }
 
-const AFFIRMATIONS = [
-  'The world is brighter and richer with you in it.',
-  'You have survived 100% of your hardest days so far. Tomorrow needs you.',
-  'There are people you have not met yet and moments of joy you have not lived yet.',
-  'You do not have to carry the whole future right now—just this single gentle breath.',
-  'Your life has quiet, immense worth, exactly as you are right now.',
-  'Even the darkest night always ends, and the morning sun always rises.',
-]
-
 export function Dashboard() {
   const [hasVideo, setHasVideo] = useState<boolean | null>(null)
   const [hasContact, setHasContact] = useState<boolean | null>(null)
-  const [affirmationIndex, setAffirmationIndex] = useState(0)
+  const [thought, setThought] = useState<string>(() => {
+    const prefetched = popPrefetchedThought()
+    if (prefetched) {
+      recordSeenThought(prefetched)
+      return prefetched
+    }
+    return pickUnseenLocalThought()
+  })
+  const [thoughtKey, setThoughtKey] = useState(0)
+  const [loadingThought, setLoadingThought] = useState(false)
   const [showBreathing, setShowBreathing] = useState(false)
+  const prefetchedNextRef = useRef<string | null>(null)
+  const prefetchingRef = useRef(false)
+
+  function prefetchNext(excludeExtra: string[] = []) {
+    if (prefetchingRef.current) return
+    prefetchingRef.current = true
+    const exclude = Array.from(new Set([...getSeenThoughts(), ...excludeExtra]))
+    api
+      .nextThought(exclude)
+      .then((res) => {
+        const fresh = res.thought.trim()
+        if (fresh && !exclude.some((t) => t.toLowerCase() === fresh.toLowerCase())) {
+          prefetchedNextRef.current = fresh
+          savePrefetchedThought(fresh)
+        }
+      })
+      .catch(() => {
+        /* offline or rate-limited; local pool handles fallback */
+      })
+      .finally(() => {
+        prefetchingRef.current = false
+      })
+  }
 
   useEffect(() => {
     loadVideo().then((b) => setHasVideo(b !== null)).catch(() => setHasVideo(false))
     api.getContact().then((c) => setHasContact(c !== null)).catch(() => setHasContact(null))
-    // Random affirmation on load
-    setAffirmationIndex(Math.floor(Math.random() * AFFIRMATIONS.length))
+    prefetchNext([thought])
   }, [])
 
-  function nextAffirmation() {
-    setAffirmationIndex((prev) => (prev + 1) % AFFIRMATIONS.length)
+  async function nextAffirmation() {
+    if (loadingThought) return
+
+    const ready = prefetchedNextRef.current
+    if (ready && ready.toLowerCase() !== thought.toLowerCase()) {
+      prefetchedNextRef.current = null
+      popPrefetchedThought()
+      recordSeenThought(ready)
+      setThought(ready)
+      setThoughtKey((k) => k + 1)
+      prefetchNext([ready])
+      return
+    }
+
+    setLoadingThought(true)
+    const exclude = Array.from(new Set([...getSeenThoughts(), thought]))
+    try {
+      const res = await api.nextThought(exclude)
+      const fresh = res.thought.trim()
+      if (fresh && !exclude.some((t) => t.toLowerCase() === fresh.toLowerCase())) {
+        recordSeenThought(fresh)
+        setThought(fresh)
+        setThoughtKey((k) => k + 1)
+        prefetchNext([fresh])
+        return
+      }
+    } catch {
+      /* fallback to unseen local pool below */
+    } finally {
+      setLoadingThought(false)
+    }
+
+    const fallback = pickUnseenLocalThought([thought])
+    setThought(fallback)
+    setThoughtKey((k) => k + 1)
   }
 
   const tiles: Tile[] = [
@@ -82,11 +144,16 @@ export function Dashboard() {
       {/* Radiant Hope Banner */}
       <div className="hope-banner">
         <span className="hope-pill">☀️ A Gentle Reminder of Hope</span>
-        <h2 key={affirmationIndex} className="thought-reveal">"{AFFIRMATIONS[affirmationIndex]}"</h2>
+        <h2 key={thoughtKey} className="thought-reveal">"{thought}"</h2>
         <p>Take things one breath, one minute, one day at a time. What would feel most supportive right now?</p>
         <div className="row">
-          <button className="btn btn-ghost" onClick={nextAffirmation} style={{ background: 'rgba(255,255,255,0.95)' }}>
-            ✨ Another thought
+          <button
+            className="btn btn-ghost"
+            onClick={nextAffirmation}
+            disabled={loadingThought}
+            style={{ background: 'rgba(255,255,255,0.95)' }}
+          >
+            {loadingThought ? '✨ Finding a new thought…' : '✨ Another thought'}
           </button>
           <button
             className="btn"

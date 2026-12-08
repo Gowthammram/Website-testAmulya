@@ -122,3 +122,12 @@ class LiveShareUpdateRequest(LocationPreviewRequest):
 
 class LiveShareStopRequest(BaseModel):
     token: str = Field(min_length=8, max_length=64)
+
+
+class ThoughtRequest(BaseModel):
+    exclude: list[str] = Field(default_factory=list, max_length=40)
+
+    @field_validator("exclude")
+    @classmethod
+    def clean_exclude(cls, items: list[str]) -> list[str]:
+        return [_sanitize_text(i)[:240] for i in items if i and _sanitize_text(i)]

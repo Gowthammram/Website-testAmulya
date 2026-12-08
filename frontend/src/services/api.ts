@@ -12,6 +12,7 @@ import type {
   LocationPreview,
   Resource,
   SafetyPlan,
+  ThoughtResponse,
 } from '../types'
 
 const BASE = '/api'
@@ -114,6 +115,12 @@ export const api = {
   liveShareStop: (token: string) =>
     request<{ active: boolean }>('/location/share/stop', { method: 'POST', ...json({ token }) }),
   liveShareRead: (token: string) => request<LiveTrackState>(`/location/share/${encodeURIComponent(token)}`),
+
+  nextThought: (exclude: string[]) =>
+    request<ThoughtResponse>('/thought', {
+      method: 'POST',
+      ...json({ exclude }),
+    }),
 
   events: async () => (await request<{ events: AppEvent[] }>('/events')).events,
   deleteAllData: () => request<{ deleted: boolean }>('/data', { method: 'DELETE' }),

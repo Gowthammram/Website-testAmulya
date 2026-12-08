@@ -74,3 +74,27 @@ def test_location_validation_and_demo_update(client):
 def test_resources_include_112_and_tele_manas(client):
     numbers = [r["number"] for r in client.get("/api/emergency/resources").json()["resources"]]
     assert "112" in numbers and "14416" in numbers
+
+
+def test_thought_endpoint_avoids_excluded_thoughts(client):
+    from app.services.thoughts import FALLBACK_THOUGHTS, generate_thought
+
+    seen = []
+    for _ in range(len(FALLBACK_THOUGHTS)):
+        resp = client.post("/api/thought", json={"exclude": seen})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["ai_generated"] is False
+        assert body["thought"] not in seen
+        seen.append(body["thought"])
+    assert len(set(seen)) == len(FALLBACK_THOUGHTS)
+
+    class FakeLLM:
+        name = "fake"
+
+        def generate(self, system, messages):
+            return '"Fresh morning light waits gently for you."'
+
+    thought, ai_used, provider = generate_thought(FakeLLM(), exclude=seen)
+    assert ai_used is True and provider == "fake"
+    assert thought == "Fresh morning light waits gently for you."

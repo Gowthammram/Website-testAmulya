@@ -15,11 +15,13 @@ from app.models.schemas import (
     LiveShareUpdateRequest,
     LocationPreviewRequest,
     SafetyPlanIn,
+    ThoughtRequest,
 )
 from app.safety.resources import get_resources
 from app.services import location, notify
 from app.services.chat import handle_chat
 from app.services.llm import build_llm_client
+from app.services.thoughts import generate_thought
 
 router = APIRouter(prefix="/api")
 
@@ -37,6 +39,19 @@ def health():
             "groq": bool(s.groq_api_key),
             "anthropic": bool(s.llm_api_key),
         },
+    }
+
+
+@router.post("/thought")
+def next_thought(body: ThoughtRequest):
+    thought, ai_generated, provider = generate_thought(
+        build_llm_client(get_settings()),
+        body.exclude,
+    )
+    return {
+        "thought": thought,
+        "ai_generated": ai_generated,
+        "provider": provider,
     }
 
 

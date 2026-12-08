@@ -2,6 +2,8 @@
 const KEYS = {
   onboarded: 'amulya.onboarded',
   displayName: 'amulya.displayName',
+  seenThoughts: 'amulya.seenThoughts',
+  nextThought: 'amulya.nextThought',
 }
 
 function read(key: string): string | null {

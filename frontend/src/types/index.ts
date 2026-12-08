@@ -101,3 +101,9 @@ export interface LiveTrackState {
   maps_link: string | null
   updated_at: string
 }
+
+export interface ThoughtResponse {
+  thought: string
+  ai_generated: boolean
+  provider: string | null
+}
