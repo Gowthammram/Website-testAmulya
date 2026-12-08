@@ -39,28 +39,25 @@ export function ChatPage() {
     setVideoUrl(next)
   }
 
-  async function refreshVideo() {
+  async function ensureVideoLoaded() {
+    if (videoUrlRef.current) return
     try {
       const blob = await loadVideo()
       if (blob) {
         replaceVideoUrl(URL.createObjectURL(blob))
-      } else {
-        replaceVideoUrl(null)
       }
     } catch {
-      replaceVideoUrl(null)
+      /* ignore IndexedDB read errors */
     }
   }
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [messages, loading])
-
-  useEffect(() => {
-    if (showHelp) {
-      crisisRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    if (showHelp && crisisRef.current) {
+      crisisRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (messages.length > 0 || loading) {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
     }
-  }, [showHelp, videoUrl])
+  }, [messages, loading, showHelp])
 
   useEffect(() => {
     if (!showHelp || !videoUrl || !videoRef.current) return
@@ -75,17 +72,20 @@ export function ChatPage() {
   }, [showHelp, videoUrl])
 
   useEffect(() => {
-    refreshVideo()
+    void ensureVideoLoaded()
     api.getContact().then(setContact).catch(() => setContact(null))
     api.getPlan().then(setPlan).catch(() => setPlan(null))
     return () => {
-      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current)
+      if (videoUrlRef.current) {
+        URL.revokeObjectURL(videoUrlRef.current)
+        videoUrlRef.current = null
+      }
     }
   }, [])
 
   function triggerCrisisSupport() {
     setShowHelp(true)
-    refreshVideo()
+    void ensureVideoLoaded()
     api.getContact().then(setContact).catch(() => undefined)
     api.getPlan().then(setPlan).catch(() => undefined)
   }
@@ -106,15 +106,12 @@ export function ChatPage() {
     try {
       const response = await api.chat(text, history)
       setMessages((m) => [...m, { role: 'assistant', content: response.reply }])
-      if (response.emergency_suggested || response.risk_level === 'urgent' || isCrisis) {
+      if (!isCrisis && (response.emergency_suggested || response.risk_level === 'urgent')) {
         triggerCrisisSupport()
       }
     } catch {
-      // Server unreachable: respond warmly locally, and surface crisis help if needed.
+      // Server unreachable: respond warmly locally.
       setMessages((m) => [...m, { role: 'assistant', content: buildLocalSupportReply(text) }])
-      if (isCrisis) {
-        triggerCrisisSupport()
-      }
     } finally {
       setLoading(false)
     }
@@ -122,7 +119,7 @@ export function ChatPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    sendMessage(input)
+    void sendMessage(input)
   }
 
   const crisisShareText = (() => {
@@ -149,137 +146,130 @@ export function ChatPage() {
           </div>
         ))}
         {loading && <div className="bubble bubble-assistant muted">Listening with care…</div>}
-        <div ref={bottomRef} />
-      </div>
 
-      {/* Immediate Crisis Support, Personal Video, Safety Plan & Trusted Contact */}
-      {showHelp && (
-        <div
-          ref={crisisRef}
-          className="card card-strong panel-reveal"
-          style={{
-            marginTop: '12px',
-            marginBottom: '16px',
-            border: '2.5px solid var(--coral)',
-            borderRadius: '18px',
-          }}
-          aria-live="assertive"
-        >
-          <h3 style={{ color: 'var(--coral)', display: 'flex', alignItems: 'center', gap: '8px', margin: '0 0 8px' }}>
-            <span>💛</span> You don't have to carry this alone
-          </h3>
-          <p style={{ margin: '0 0 12px' }}>
-            It sounds like things are deeply painful right now. Your life is priceless, and real human support is right here for you.
-          </p>
+        {/* Immediate Crisis Support, Personal Video, Safety Plan & Trusted Contact in the chat flow */}
+        {showHelp && (
+          <div
+            ref={crisisRef}
+            className="card card-strong crisis-card"
+            aria-live="assertive"
+          >
+            <h3 style={{ color: 'var(--coral)', display: 'flex', alignItems: 'center', gap: '8px', margin: '0 0 8px' }}>
+              <span>💛</span> You don't have to carry this alone
+            </h3>
+            <p style={{ margin: '0 0 12px' }}>
+              It sounds like things are deeply painful right now. Your life is priceless, and real human support is right here for you.
+            </p>
 
-          {videoUrl ? (
-            <div style={{ marginTop: '12px', marginBottom: '14px' }}>
-              <p style={{ fontWeight: 600, color: 'var(--navy)', marginBottom: '8px' }}>
-                🎥 <strong>A reminder from you, to you:</strong> Listen to your own voice and the reasons you saved to keep going:
-              </p>
-              <video
-                ref={videoRef}
-                key={videoUrl}
-                className="video"
-                src={videoUrl}
-                controls
-                playsInline
-                preload="auto"
-                aria-label="Your personal reminder video"
-                style={{ maxHeight: '280px', width: '100%', borderRadius: '12px' }}
-              />
-              {autoplayBlocked && (
+            {videoUrl ? (
+              <div style={{ marginTop: '12px', marginBottom: '14px' }}>
+                <p style={{ fontWeight: 600, color: 'var(--navy)', marginBottom: '8px' }}>
+                  🎥 <strong>A reminder from you, to you:</strong> Listen to your own voice and the reasons you saved to keep going:
+                </p>
+                <video
+                  ref={videoRef}
+                  className="video"
+                  src={videoUrl}
+                  controls
+                  playsInline
+                  preload="auto"
+                  aria-label="Your personal reminder video"
+                />
+                {autoplayBlocked && (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ width: '100%', marginTop: '6px' }}
+                    onClick={() => {
+                      setAutoplayBlocked(false)
+                      void videoRef.current?.play().catch(() => undefined)
+                    }}
+                  >
+                    ▶ Tap to play your personal video
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div
+                className="notice notice-info"
+                style={{ marginTop: '10px', marginBottom: '12px', padding: '12px 14px' }}
+              >
+                <p style={{ fontWeight: 600, marginBottom: '4px' }}>
+                  🎥 Personal Video Reminder: Not recorded yet
+                </p>
+                <p className="small" style={{ marginBottom: '8px' }}>
+                  You haven't recorded a personal video reminder yet. Having a message of your reasons to stay can be a grounding anchor.
+                </p>
                 <button
                   type="button"
                   className="btn btn-primary"
-                  style={{ width: '100%', marginTop: '6px' }}
-                  onClick={() => {
-                    setAutoplayBlocked(false)
-                    void videoRef.current?.play().catch(() => undefined)
-                  }}
+                  onClick={() => go('video')}
+                  style={{ minHeight: '40px', padding: '6px 16px', fontSize: '0.88rem' }}
                 >
-                  ▶ Tap to play your personal video
+                  📹 Record or upload my video now
                 </button>
-              )}
-            </div>
-          ) : (
-            <div
-              className="notice notice-info"
-              style={{ marginTop: '10px', marginBottom: '12px', padding: '12px 14px' }}
-            >
-              <p style={{ fontWeight: 600, marginBottom: '4px' }}>
-                🎥 Personal Video Reminder: Not recorded yet
-              </p>
-              <p className="small" style={{ marginBottom: '8px' }}>
-                You haven't recorded a personal video reminder yet. Having a message of your reasons to stay can be a grounding anchor.
-              </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => go('video')}
-                style={{ minHeight: '40px', padding: '6px 16px', fontSize: '0.88rem' }}
-              >
-                📹 Record or upload my video now
+              </div>
+            )}
+
+            {plan && (plan.activities.length > 0 || plan.people.length > 0) && (
+              <div className="notice notice-warn" style={{ marginTop: '8px', marginBottom: '12px', padding: '12px 14px' }}>
+                <p style={{ fontWeight: 700, marginBottom: '6px' }}>🌱 From your Safety Plan:</p>
+                {plan.activities.length > 0 && (
+                  <p className="small" style={{ marginBottom: '4px' }}>
+                    <strong>Things that help you settle:</strong> {plan.activities.join(' • ')}
+                  </p>
+                )}
+                {plan.people.length > 0 && (
+                  <p className="small" style={{ marginBottom: 0 }}>
+                    <strong>Safe people & places:</strong> {plan.people.join(' • ')}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {livePos && (
+              <div className="notice notice-info" style={{ marginTop: '8px', marginBottom: '10px', padding: '10px 14px' }}>
+                <p className="small" style={{ margin: 0 }}>
+                  📍 <strong>Live location active:</strong> {livePos.latitude.toFixed(5)}, {livePos.longitude.toFixed(5)} (±
+                  {Math.round(livePos.accuracy)} m) — ready if you choose to notify a trusted contact.
+                </p>
+              </div>
+            )}
+
+            {contact && (
+              <div style={{ marginTop: '10px', marginBottom: '12px' }}>
+                <p className="small" style={{ fontWeight: 700, color: 'var(--navy)', marginBottom: '6px' }}>
+                  🤝 Reach out to your trusted contact ({contact.name}):
+                </p>
+                <div className="row" style={{ marginTop: '4px' }}>
+                  <a className="btn btn-primary" href={`tel:${contact.phone}`}>📞 Call {contact.name}</a>
+                  <a
+                    className="btn"
+                    href={buildWhatsAppUrl(contact.phone, crisisShareText)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    💬 WhatsApp {contact.name}
+                  </a>
+                  <a className="btn" href={buildSmsUrl(contact.phone, crisisShareText)}>
+                    📱 SMS {contact.name}
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div className="row" style={{ marginTop: '8px' }}>
+              <a className="btn btn-help" href="tel:112">📞 Call 112 (Emergency)</a>
+              <a className="btn btn-primary" href="tel:14416">📞 Call Tele-MANAS (14416)</a>
+              <button type="button" className="btn btn-ghost" onClick={() => go('emergency')}>
+                More help & trusted contact
               </button>
             </div>
-          )}
-
-          {plan && (plan.activities.length > 0 || plan.people.length > 0) && (
-            <div className="notice notice-warn" style={{ marginTop: '8px', marginBottom: '12px', padding: '12px 14px' }}>
-              <p style={{ fontWeight: 700, marginBottom: '6px' }}>🌱 From your Safety Plan:</p>
-              {plan.activities.length > 0 && (
-                <p className="small" style={{ marginBottom: '4px' }}>
-                  <strong>Things that help you settle:</strong> {plan.activities.join(' • ')}
-                </p>
-              )}
-              {plan.people.length > 0 && (
-                <p className="small" style={{ marginBottom: 0 }}>
-                  <strong>Safe people & places:</strong> {plan.people.join(' • ')}
-                </p>
-              )}
-            </div>
-          )}
-
-          {livePos && (
-            <div className="notice notice-info" style={{ marginTop: '8px', marginBottom: '10px', padding: '10px 14px' }}>
-              <p className="small" style={{ margin: 0 }}>
-                📍 <strong>Live location active:</strong> {livePos.latitude.toFixed(5)}, {livePos.longitude.toFixed(5)} (±
-                {Math.round(livePos.accuracy)} m) — ready if you choose to notify a trusted contact.
-              </p>
-            </div>
-          )}
-
-          {contact && (
-            <div style={{ marginTop: '10px', marginBottom: '12px' }}>
-              <p className="small" style={{ fontWeight: 700, color: 'var(--navy)', marginBottom: '6px' }}>
-                🤝 Reach out to your trusted contact ({contact.name}):
-              </p>
-              <div className="row" style={{ marginTop: '4px' }}>
-                <a className="btn btn-primary" href={`tel:${contact.phone}`}>📞 Call {contact.name}</a>
-                <a
-                  className="btn"
-                  href={buildWhatsAppUrl(contact.phone, crisisShareText)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  💬 WhatsApp {contact.name}
-                </a>
-                <a className="btn" href={buildSmsUrl(contact.phone, crisisShareText)}>
-                  📱 SMS {contact.name}
-                </a>
-              </div>
-            </div>
-          )}
-
-          <div className="row" style={{ marginTop: '8px' }}>
-            <a className="btn btn-help" href="tel:112">📞 Call 112 (Emergency)</a>
-            <a className="btn btn-primary" href="tel:14416">📞 Call Tele-MANAS (14416)</a>
-            <button type="button" className="btn btn-ghost" onClick={() => go('emergency')}>
-              More help & trusted contact
-            </button>
           </div>
-        </div>
-      )}
+        )}
+
+        <div ref={bottomRef} />
+      </div>
 
       {messages.length === 0 && (
         <div style={{ marginBottom: '14px' }}>
@@ -317,29 +307,35 @@ export function ChatPage() {
         </div>
       )}
 
-      <form ref={formRef} className="composer" onSubmit={handleSubmit}>
-        <label htmlFor="chat-input" className="sr-only">Your message</label>
-        <textarea
-          id="chat-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Write whatever is on your mind…"
-          rows={2}
-          maxLength={2000}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              if (formRef.current && typeof formRef.current.requestSubmit === 'function') {
-                formRef.current.requestSubmit()
-              } else {
-                void sendMessage(input)
+      <div className="composer-dock">
+        <form ref={formRef} className="composer" onSubmit={handleSubmit}>
+          <label htmlFor="chat-input" className="sr-only">Your message</label>
+          <textarea
+            id="chat-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Write whatever is on your mind…"
+            rows={2}
+            maxLength={2000}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                if (formRef.current && typeof formRef.current.requestSubmit === 'function') {
+                  formRef.current.requestSubmit()
+                } else {
+                  void sendMessage(input)
+                }
               }
-            }
-          }}
-        />
-        <button className="btn btn-primary" type="submit" disabled={loading || !input.trim()}>Send</button>
-      </form>
-      <p className="muted small">Your messages are not saved by Amulya. They are sent to an AI service to write a reply.</p>
+            }}
+          />
+          <button className="btn btn-primary composer-send" type="submit" disabled={loading || !input.trim()}>
+            Send
+          </button>
+        </form>
+        <p className="muted small composer-note">
+          Your messages are not saved by Amulya. They are sent to an AI service to write a reply.
+        </p>
+      </div>
     </section>
   )
 }
