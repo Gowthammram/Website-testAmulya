@@ -98,3 +98,62 @@ def test_thought_endpoint_avoids_excluded_thoughts(client):
     thought, ai_used, provider = generate_thought(FakeLLM(), exclude=seen)
     assert ai_used is True and provider == "fake"
     assert thought == "Fresh morning light waits gently for you."
+
+
+def test_multi_user_accounts_and_guest_isolation(tmp_path, monkeypatch):
+    monkeypatch.setenv("AMULYA_DB_PATH", str(tmp_path / "multi.db"))
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    from app.main import app
+
+    with fastapi_testclient.TestClient(app) as user_a, fastapi_testclient.TestClient(app) as user_b:
+        # Guest A saves a contact and plan before signing up; Guest B cannot see them.
+        assert user_a.get("/api/auth/me").json()["user"] is None
+        user_a.put("/api/contact", json={"name": "Asha", "phone": "+919876543210", "consent": True})
+        user_a.put("/api/safety-plan", json={"activities": ["walk"], "people": [], "professional_steps": []})
+        assert user_b.get("/api/contact").json()["contact"] is None
+        assert user_b.get("/api/safety-plan").json()["activities"] == []
+
+        # User A registers -> guest data migrates to User A's account.
+        reg_a = user_a.post(
+            "/api/auth/register",
+            json={"username": "alice_care", "password": "secret-password-1", "display_name": "Alice"},
+        )
+        assert reg_a.status_code == 200
+        assert reg_a.json()["user"]["username"] == "alice_care"
+        assert user_a.get("/api/contact").json()["contact"]["name"] == "Asha"
+
+        # Duplicate username is rejected.
+        dup = user_b.post(
+            "/api/auth/register",
+            json={"username": "alice_care", "password": "other-password-2"},
+        )
+        assert dup.status_code == 409
+
+        # User B registers their own separate account and contact.
+        reg_b = user_b.post(
+            "/api/auth/register",
+            json={"username": "bob_care", "password": "secret-password-2"},
+        )
+        assert reg_b.status_code == 200
+        user_b.put("/api/contact", json={"name": "Ravi", "phone": "+919111111111", "consent": True})
+        assert user_b.get("/api/contact").json()["contact"]["name"] == "Ravi"
+        assert user_a.get("/api/contact").json()["contact"]["name"] == "Asha"
+
+        # Deleting User B's data does not affect User A.
+        assert user_b.delete("/api/data").status_code == 200
+        assert user_b.get("/api/contact").json()["contact"] is None
+        assert user_a.get("/api/contact").json()["contact"]["name"] == "Asha"
+
+        # Wrong password rejected, logout clears session, login restores User A's data.
+        assert user_a.post("/api/auth/logout").status_code == 200
+        assert user_a.get("/api/auth/me").json()["user"] is None
+        assert user_a.get("/api/contact").json()["contact"] is None
+        bad_login = user_a.post("/api/auth/login", json={"username": "alice_care", "password": "wrong"})
+        assert bad_login.status_code == 401
+        good_login = user_a.post("/api/auth/login", json={"username": "alice_care", "password": "secret-password-1"})
+        assert good_login.status_code == 200
+        assert good_login.json()["user"]["username"] == "alice_care"
+        assert user_a.get("/api/contact").json()["contact"]["name"] == "Asha"

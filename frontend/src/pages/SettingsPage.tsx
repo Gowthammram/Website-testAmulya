@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Notice } from '../components/Notice'
+import { go } from '../hooks/useRoute'
 import { api } from '../services/api'
 import { clearLocalSettings, getDisplayName, setDisplayName } from '../services/storage'
 import { deleteVideo } from '../services/videoStore'
-import type { AppEvent, Health } from '../types'
+import type { AppEvent, AuthUser, Health } from '../types'
 
 type PermissionLabel = 'granted' | 'denied' | 'prompt' | 'unknown'
 
@@ -23,7 +24,11 @@ const LABELS: Record<PermissionLabel, string> = {
   unknown: 'Unknown (check your browser settings)',
 }
 
-export function SettingsPage() {
+interface SettingsPageProps {
+  user?: AuthUser | null
+}
+
+export function SettingsPage({ user = null }: SettingsPageProps) {
   const [health, setHealth] = useState<Health | null>(null)
   const [camera, setCamera] = useState<PermissionLabel>('unknown')
   const [location, setLocation] = useState<PermissionLabel>('unknown')
@@ -64,6 +69,18 @@ export function SettingsPage() {
       <h1>Privacy and permissions</h1>
       {message && <Notice kind="success">{message}</Notice>}
       {error && <Notice kind="error">{error}</Notice>}
+
+      <div className="card">
+        <h3>Account & privacy space</h3>
+        <p>
+          {user
+            ? `Signed in as ${user.username}. Your trusted contact, safety plan, and test events are saved privately to your account.`
+            : 'Using a private browser space (not signed in). Other visitors cannot see or overwrite your contact or safety plan.'}
+        </p>
+        <button type="button" className="btn btn-ghost" onClick={() => go('account')}>
+          {user ? '👤 Manage account / Sign out' : '👤 Sign in or create account'}
+        </button>
+      </div>
 
       <div className="card">
         <h3>Permissions</h3>

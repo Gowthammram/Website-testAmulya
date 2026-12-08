@@ -41,6 +41,8 @@ class SlidingWindowRateLimiter:
             "/api/chat": 30,                 # 30 chat turns / min prevents LLM bill/quota drain
             "/api/emergency/alert-send": 6,  # 6 alerts / min prevents notification spam
             "/api/data": 5,                  # 5 data wipes / min
+            "/api/auth/login": 10,           # 10 login attempts / min mitigates brute-force
+            "/api/auth/register": 6,         # 6 signups / min mitigates account spam
         }
 
     def _get_client_ip(self, request: Request) -> str:

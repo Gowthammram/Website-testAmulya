@@ -124,6 +124,9 @@ class LiveShareStopRequest(BaseModel):
     token: str = Field(min_length=8, max_length=64)
 
 
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_.@-]{3,40}$")
+
+
 class ThoughtRequest(BaseModel):
     exclude: list[str] = Field(default_factory=list, max_length=40)
 
@@ -131,3 +134,38 @@ class ThoughtRequest(BaseModel):
     @classmethod
     def clean_exclude(cls, items: list[str]) -> list[str]:
         return [_sanitize_text(i)[:240] for i in items if i and _sanitize_text(i)]
+
+
+class RegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=40)
+    password: str = Field(min_length=6, max_length=128)
+    display_name: str | None = Field(default=None, max_length=40)
+
+    @field_validator("username")
+    @classmethod
+    def clean_username(cls, v: str) -> str:
+        cleaned = _sanitize_text(v).lower()
+        if not USERNAME_RE.match(cleaned):
+            raise ValueError("Username must be 3-40 characters (letters, numbers, ., _, -, or @)")
+        return cleaned
+
+    @field_validator("display_name")
+    @classmethod
+    def clean_display_name(cls, v: str | None) -> str | None:
+        if not v:
+            return None
+        cleaned = _sanitize_text(v)
+        return cleaned or None
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=60)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def clean_login_username(cls, v: str) -> str:
+        cleaned = _sanitize_text(v).lower()
+        if not cleaned:
+            raise ValueError("Username is required")
+        return cleaned
