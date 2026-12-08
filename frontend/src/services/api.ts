@@ -3,7 +3,6 @@ import type {
   AlertPreview,
   AlertResult,
   AppEvent,
-  AuthUser,
   ChatMessage,
   ChatResponse,
   Contact,
@@ -41,7 +40,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch(BASE + path, {
-      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       ...init,
     })
@@ -64,23 +62,6 @@ const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) })
 
 export const api = {
   health: () => request<Health>('/health'),
-
-  authMe: async () => (await request<{ user: AuthUser | null }>('/auth/me')).user,
-  authRegister: async (username: string, password: string, display_name?: string) =>
-    (
-      await request<{ user: AuthUser }>('/auth/register', {
-        method: 'POST',
-        ...json({ username, password, display_name: display_name || null }),
-      })
-    ).user,
-  authLogin: async (username: string, password: string) =>
-    (
-      await request<{ user: AuthUser }>('/auth/login', {
-        method: 'POST',
-        ...json({ username, password }),
-      })
-    ).user,
-  authLogout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
 
   chat: (message: string, history: ChatMessage[]) =>
     request<ChatResponse>('/chat', { method: 'POST', ...json({ message, history }) }),

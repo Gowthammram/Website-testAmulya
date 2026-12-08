@@ -22,12 +22,9 @@ def build_location_preview(latitude: float, longitude: float, accuracy_m: float 
     }
 
 
-def record_demo_update(
-    db_path: str, latitude: float, longitude: float, sequence: int, owner_id: str = "default"
-) -> dict:
+def record_demo_update(db_path: str, latitude: float, longitude: float, sequence: int) -> dict:
     """Store a TEST event. Coordinates are rounded to ~1 km so the log holds little precision."""
     return db.add_event(
         db_path, "location_update", "simulated",
         {"sequence": sequence, "approx_lat": round(latitude, 2), "approx_lng": round(longitude, 2)},
-        owner_id=owner_id,
     )

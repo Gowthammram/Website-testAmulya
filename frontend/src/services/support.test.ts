@@ -66,7 +66,6 @@ describe('api error messages', () => {
 describe('routing', () => {
   it('maps hashes to pages and defaults to home', () => {
     expect(parseRoute('#/emergency')).toBe('emergency')
-    expect(parseRoute('#/account')).toBe('account')
     expect(parseRoute('#/track/abc12345')).toBe('track')
     expect(parseTrackToken('#/track/abc12345')).toBe('abc12345')
     expect(parseRoute('#/nonsense')).toBe('home')

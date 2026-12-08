@@ -4,12 +4,11 @@ import { VideoPage } from './VideoPage'
 
 interface OnboardingProps {
   onFinish: () => void
-  onSignIn?: () => void
 }
 
 const STEPS = ['Welcome', 'How it works', 'Video', 'Trusted contact']
 
-export function Onboarding({ onFinish, onSignIn }: OnboardingProps) {
+export function Onboarding({ onFinish }: OnboardingProps) {
   const [step, setStep] = useState(0)
   const [understood, setUnderstood] = useState(false)
   const next = () => setStep((s) => s + 1)
@@ -40,11 +39,6 @@ export function Onboarding({ onFinish, onSignIn }: OnboardingProps) {
             who can help.
           </p>
           <button className="btn btn-primary btn-big" onClick={next}>Get started</button>
-          {onSignIn && (
-            <button type="button" className="btn btn-ghost" onClick={onSignIn}>
-              👤 Sign in or create an account
-            </button>
-          )}
         </section>
       )}
 

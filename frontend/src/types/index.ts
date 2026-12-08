@@ -107,10 +107,3 @@ export interface ThoughtResponse {
   ai_generated: boolean
   provider: string | null
 }
-
-export interface AuthUser {
-  id: string
-  username: string
-  display_name: string | null
-  created_at: string
-}

@@ -97,7 +97,7 @@ class DispatchResult:
 
 def dispatch_alert(
     provider: NotificationProvider, db_path: str, contact: dict, message: str,
-    includes_location: bool, confirm: bool, owner_id: str = "default",
+    includes_location: bool, confirm: bool,
 ) -> DispatchResult:
     if not confirm:
         raise ConfirmationRequired("Explicit confirmation is required before sending.")
@@ -107,11 +107,11 @@ def dispatch_alert(
     try:
         provider.send(contact["phone"], message)
     except NotificationError as exc:
-        db.add_event(db_path, "alert", "failed", {**log, "error": str(exc)[:200]}, owner_id=owner_id)
+        db.add_event(db_path, "alert", "failed", {**log, "error": str(exc)[:200]})
         return DispatchResult("failed", False, "The message could not be sent. Please call your contact directly.")
 
     if provider.name == "demo":
-        db.add_event(db_path, "alert", "simulated", log, owner_id=owner_id)
+        db.add_event(db_path, "alert", "simulated", log)
         return DispatchResult("simulated", False, "Demo mode: no message was sent. A test event was recorded.")
-    db.add_event(db_path, "alert", "sent", log, owner_id=owner_id)
+    db.add_event(db_path, "alert", "sent", log)
     return DispatchResult("sent", True, "The message was handed to the provider.")

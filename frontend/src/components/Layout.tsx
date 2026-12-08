@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { go } from '../hooks/useRoute'
 import type { Route } from '../hooks/useRoute'
-import type { AuthUser } from '../types'
 
 const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'home', label: 'Home', icon: '🏠' },
@@ -14,11 +13,10 @@ const NAV: { route: Route; label: string; icon: string }[] = [
 
 interface LayoutProps {
   route: Route
-  user: AuthUser | null
   children: ReactNode
 }
 
-export function Layout({ route, user, children }: LayoutProps) {
+export function Layout({ route, children }: LayoutProps) {
   return (
     <div className="app">
       <header className="header">
@@ -47,17 +45,9 @@ export function Layout({ route, user, children }: LayoutProps) {
             <span>{item.label}</span>
           </a>
         ))}
-        <a
-          href="#/account"
-          className={route === 'account' ? 'nav-link active' : 'nav-link'}
-          aria-current={route === 'account' ? 'page' : undefined}
-        >
-          <span aria-hidden="true">👤</span>
-          <span>{user ? user.username : 'Sign in'}</span>
-        </a>
       </nav>
 
-      <main key={`${route}:${user?.id ?? 'guest'}`} className="main page-enter">{children}</main>
+      <main key={route} className="main page-enter">{children}</main>
 
       <footer className="footer">
         <p><strong>Amulya</strong>: You are valuable, and your story matters. Tomorrow needs you.</p>

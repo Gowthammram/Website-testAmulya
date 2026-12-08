@@ -1,8 +1,6 @@
 """All HTTP endpoints. They stay thin: real logic lives in app/services and app/safety,
 so a Flutter app (or tests) can reuse the same endpoints."""
-import sqlite3
-
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException
 
 from app.config import get_settings
 from app.models import db
@@ -16,25 +14,16 @@ from app.models.schemas import (
     LiveShareStopRequest,
     LiveShareUpdateRequest,
     LocationPreviewRequest,
-    LoginRequest,
-    RegisterRequest,
     SafetyPlanIn,
     ThoughtRequest,
 )
 from app.safety.resources import get_resources
-from app.services import auth, location, notify
+from app.services import location, notify
 from app.services.chat import handle_chat
 from app.services.llm import build_llm_client
 from app.services.thoughts import generate_thought
 
 router = APIRouter(prefix="/api")
-
-
-def _resolve_owner(request: Request, response: Response, db_path: str) -> str:
-    owner_id, _user, new_guest = auth.resolve_owner(request, db_path)
-    if new_guest:
-        auth.set_guest_cookie(response, request, new_guest)
-    return owner_id
 
 
 @router.get("/health")
@@ -53,65 +42,6 @@ def health():
     }
 
 
-# ---- authentication & multi-user accounts ------------------------------------
-@router.get("/auth/me")
-def auth_me(request: Request, response: Response):
-    db_path = get_settings().db_path
-    _owner_id, user, new_guest = auth.resolve_owner(request, db_path)
-    if new_guest:
-        auth.set_guest_cookie(response, request, new_guest)
-    return {"user": user}
-
-
-@router.post("/auth/register")
-def auth_register(body: RegisterRequest, request: Request, response: Response):
-    db_path = get_settings().db_path
-    if db.get_user_by_username(db_path, body.username):
-        raise HTTPException(status_code=409, detail="That username is already taken. Try signing in instead.")
-
-    guest_cookie = request.cookies.get(auth.GUEST_COOKIE, "")
-    pw_hash = auth.hash_password(body.password)
-    try:
-        user_row = db.create_user(db_path, body.username, pw_hash, body.display_name)
-    except sqlite3.IntegrityError as exc:
-        raise HTTPException(status_code=409, detail="That username is already taken.") from exc
-
-    if guest_cookie and auth.GUEST_TOKEN_RE.match(guest_cookie):
-        db.migrate_owner_data(db_path, f"guest:{guest_cookie}", f"user:{user_row['id']}")
-        auth.clear_guest_cookie(response, request)
-
-    raw_token = auth.new_session_for_user(db_path, user_row["id"])
-    auth.set_session_cookie(response, request, raw_token)
-    return {"user": auth.public_user(user_row)}
-
-
-@router.post("/auth/login")
-def auth_login(body: LoginRequest, request: Request, response: Response):
-    db_path = get_settings().db_path
-    user_row = db.get_user_by_username(db_path, body.username)
-    if not user_row or not auth.verify_password(body.password, user_row["password_hash"]):
-        raise HTTPException(status_code=401, detail="Invalid username or password.")
-
-    guest_cookie = request.cookies.get(auth.GUEST_COOKIE, "")
-    if guest_cookie and auth.GUEST_TOKEN_RE.match(guest_cookie):
-        db.migrate_owner_data(db_path, f"guest:{guest_cookie}", f"user:{user_row['id']}")
-        auth.clear_guest_cookie(response, request)
-
-    raw_token = auth.new_session_for_user(db_path, user_row["id"])
-    auth.set_session_cookie(response, request, raw_token)
-    return {"user": auth.public_user(user_row)}
-
-
-@router.post("/auth/logout")
-def auth_logout(request: Request, response: Response):
-    token = auth.extract_session_token(request)
-    if token:
-        db.delete_session(get_settings().db_path, auth.hash_session_token(token))
-    auth.clear_session_cookie(response, request)
-    return {"ok": True}
-
-
-# ---- thought & chat ----------------------------------------------------------
 @router.post("/thought")
 def next_thought(body: ThoughtRequest):
     thought, ai_generated, provider = generate_thought(
@@ -125,6 +55,7 @@ def next_thought(body: ThoughtRequest):
     }
 
 
+# ---- chat --------------------------------------------------------------------
 @router.post("/chat")
 def chat(body: ChatRequest):
     result = handle_chat(
@@ -152,41 +83,31 @@ def _public_contact(row: dict | None) -> dict | None:
 
 
 @router.get("/contact")
-def read_contact(request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    return {"contact": _public_contact(db.get_contact(db_path, owner_id=owner_id))}
+def read_contact():
+    return {"contact": _public_contact(db.get_contact(get_settings().db_path))}
 
 
 @router.put("/contact")
-def write_contact(body: ContactIn, request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    row = db.save_contact(db_path, body.name, body.phone, body.relationship, owner_id=owner_id)
+def write_contact(body: ContactIn):
+    row = db.save_contact(get_settings().db_path, body.name, body.phone, body.relationship)
     return {"contact": _public_contact(row)}
 
 
 @router.delete("/contact")
-def remove_contact(request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    db.delete_contact(db_path, owner_id=owner_id)
+def remove_contact():
+    db.delete_contact(get_settings().db_path)
     return {"contact": None}
 
 
 # ---- safety plan ---------------------------------------------------------------
 @router.get("/safety-plan")
-def read_plan(request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    return db.get_plan(db_path, owner_id=owner_id)
+def read_plan():
+    return db.get_plan(get_settings().db_path)
 
 
 @router.put("/safety-plan")
-def write_plan(body: SafetyPlanIn, request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    return db.save_plan(db_path, body.model_dump(), owner_id=owner_id)
+def write_plan(body: SafetyPlanIn):
+    return db.save_plan(get_settings().db_path, body.model_dump())
 
 
 # ---- emergency -------------------------------------------------------------------
@@ -201,28 +122,25 @@ def _maps_link_for(body: AlertRequest) -> str | None:
     return None
 
 
-def _require_contact(db_path: str, owner_id: str) -> dict:
-    contact = db.get_contact(db_path, owner_id=owner_id)
+def _require_contact() -> dict:
+    contact = db.get_contact(get_settings().db_path)
     if contact is None:
         raise HTTPException(status_code=404, detail="Add a trusted contact first.")
     return contact
 
 
 @router.post("/emergency/alert-preview")
-def alert_preview(body: AlertRequest, request: Request, response: Response):
-    settings = get_settings()
-    owner_id = _resolve_owner(request, response, settings.db_path)
-    contact = _require_contact(settings.db_path, owner_id)
+def alert_preview(body: AlertRequest):
+    contact = _require_contact()
     return notify.build_alert_preview(
-        contact, body.sender_name, _maps_link_for(body), settings.demo_mode
+        contact, body.sender_name, _maps_link_for(body), get_settings().demo_mode
     )
 
 
 @router.post("/emergency/alert-send")
-def alert_send(body: AlertSendRequest, request: Request, response: Response):
+def alert_send(body: AlertSendRequest):
     settings = get_settings()
-    owner_id = _resolve_owner(request, response, settings.db_path)
-    contact = _require_contact(settings.db_path, owner_id)
+    contact = _require_contact()
     try:
         provider = notify.get_provider(settings)
     except notify.NotificationUnavailable as exc:
@@ -232,7 +150,7 @@ def alert_send(body: AlertSendRequest, request: Request, response: Response):
     message = notify.build_alert_message(contact["name"], body.sender_name, link)
     try:
         result = notify.dispatch_alert(
-            provider, settings.db_path, contact, message, link is not None, body.confirm, owner_id=owner_id
+            provider, settings.db_path, contact, message, link is not None, body.confirm
         )
     except notify.ConfirmationRequired as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -246,14 +164,10 @@ def location_preview(body: LocationPreviewRequest):
 
 
 @router.post("/location/demo-update")
-def location_demo_update(body: DemoLocationUpdate, request: Request, response: Response):
-    settings = get_settings()
-    if not settings.demo_mode:
+def location_demo_update(body: DemoLocationUpdate):
+    if not get_settings().demo_mode:
         raise HTTPException(status_code=503, detail="Real location sharing is not available in the web prototype.")
-    owner_id = _resolve_owner(request, response, settings.db_path)
-    event = location.record_demo_update(
-        settings.db_path, body.latitude, body.longitude, body.sequence, owner_id=owner_id
-    )
+    event = location.record_demo_update(get_settings().db_path, body.latitude, body.longitude, body.sequence)
     return {"status": "simulated", "delivered": False, "event": event}
 
 
@@ -317,15 +231,11 @@ def location_share_read(token: str):
 
 # ---- test events and data deletion -----------------------------------------------------
 @router.get("/events")
-def events(request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    return {"events": db.list_events(db_path, owner_id=owner_id)}
+def events():
+    return {"events": db.list_events(get_settings().db_path)}
 
 
 @router.delete("/data")
-def delete_everything(request: Request, response: Response):
-    db_path = get_settings().db_path
-    owner_id = _resolve_owner(request, response, db_path)
-    db.delete_all_data(db_path, owner_id=owner_id)
+def delete_everything():
+    db.delete_all_data(get_settings().db_path)
     return {"deleted": True}
