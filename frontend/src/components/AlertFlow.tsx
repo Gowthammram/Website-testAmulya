@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../services/api'
 import { getPosition } from '../services/geo'
+import { buildSmsUrl, buildTrackUrl, buildWhatsAppUrl, getActiveTrackToken } from '../services/share'
 import { getDisplayName } from '../services/storage'
-import type { AlertOptions, AlertPreview, AlertResult } from '../types'
+import type { AlertOptions, AlertPreview, AlertResult, Contact } from '../types'
 import { Notice } from './Notice'
 
 interface AlertFlowProps {
@@ -20,6 +21,12 @@ export function AlertFlow({ onClose }: AlertFlowProps) {
   const [options, setOptions] = useState<AlertOptions | null>(null)
   const [preview, setPreview] = useState<AlertPreview | null>(null)
   const [result, setResult] = useState<AlertResult | null>(null)
+  const [contact, setContact] = useState<Contact | null>(null)
+  const [liveTrackUrl, setLiveTrackUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    api.getContact().then(setContact).catch(() => setContact(null))
+  }, [])
 
   async function buildPreview() {
     setBusy(true)
@@ -39,6 +46,8 @@ export function AlertFlow({ onClose }: AlertFlowProps) {
         }
       }
       setOptions(next)
+      const activeToken = next.share_location ? getActiveTrackToken() : null
+      setLiveTrackUrl(activeToken ? buildTrackUrl(activeToken) : null)
       setPreview(await api.alertPreview(next))
     } catch (e) {
       setError((e as Error).message)
@@ -60,13 +69,34 @@ export function AlertFlow({ onClose }: AlertFlowProps) {
     }
   }
 
+  const directShareMessage = preview
+    ? liveTrackUrl
+      ? `${preview.message} Live location updates: ${liveTrackUrl}`
+      : preview.message
+    : ''
+
   if (result) {
     const kind = result.status === 'failed' ? 'error' : 'success'
     return (
       <div className="card">
         <Notice kind={kind}>{result.detail}</Notice>
         {result.status === 'failed' && <p>Please call or message your trusted contact directly.</p>}
-        <button className="btn" onClick={onClose}>Done</button>
+        {contact && directShareMessage && (
+          <div className="row" style={{ marginBottom: '12px' }}>
+            <a
+              className="btn btn-primary"
+              href={buildWhatsAppUrl(contact.phone, directShareMessage)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              💬 Send via WhatsApp to {contact.name}
+            </a>
+            <a className="btn" href={buildSmsUrl(contact.phone, directShareMessage)}>
+              📱 Send via SMS to {contact.name}
+            </a>
+          </div>
+        )}
+        <button className="btn btn-ghost" onClick={onClose}>Done</button>
       </div>
     )
   }
@@ -102,7 +132,7 @@ export function AlertFlow({ onClose }: AlertFlowProps) {
             <dt>To</dt>
             <dd>{preview.recipient_name} ({preview.recipient_phone_masked})</dd>
             <dt>Message</dt>
-            <dd className="quote">{preview.message}</dd>
+            <dd className="quote">{directShareMessage}</dd>
             <dt>What will be shared</dt>
             <dd>
               <ul>{preview.shared_items.map((s) => <li key={s}>{s}</li>)}</ul>
@@ -113,9 +143,24 @@ export function AlertFlow({ onClose }: AlertFlowProps) {
             </dd>
           </dl>
           {error === null && <p className="muted">You can cancel at any time.</p>}
+          {contact && (
+            <div className="row" style={{ marginBottom: '10px' }}>
+              <a
+                className="btn btn-primary"
+                href={buildWhatsAppUrl(contact.phone, directShareMessage)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                💬 Send via WhatsApp
+              </a>
+              <a className="btn" href={buildSmsUrl(contact.phone, directShareMessage)}>
+                📱 Send via SMS
+              </a>
+            </div>
+          )}
           <div className="row">
-            <button className="btn btn-primary" onClick={confirmSend} disabled={busy}>
-              {busy ? 'Working…' : preview.demo_mode ? 'Record a test alert (nothing is sent)' : 'Send this message'}
+            <button className="btn btn-ghost" onClick={confirmSend} disabled={busy}>
+              {busy ? 'Working…' : preview.demo_mode ? 'Record a test event (demo log)' : 'Send this message'}
             </button>
             <button className="btn btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
           </div>

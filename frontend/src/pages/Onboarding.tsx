@@ -30,7 +30,7 @@ export function Onboarding({ onFinish }: OnboardingProps) {
       </div>
 
       {step === 0 && (
-        <section className="hero">
+        <section key="step-0" className="hero page-enter">
           <img src="/logo.png" alt="Amulya logo" className="hero-logo" />
           <h1 className="hero-name">AMULYA</h1>
           <p className="hero-tag">Every Life Is Priceless.</p>
@@ -43,7 +43,7 @@ export function Onboarding({ onFinish }: OnboardingProps) {
       )}
 
       {step === 1 && (
-        <section>
+        <section key="step-1" className="page-enter">
           <h1>Before you begin</h1>
           <div className="card">
             <h3>What Amulya is, and is not</h3>
@@ -70,8 +70,8 @@ export function Onboarding({ onFinish }: OnboardingProps) {
         </section>
       )}
 
-      {step === 2 && <VideoPage onDone={next} onSkip={next} />}
-      {step === 3 && <ContactsPage onDone={onFinish} onSkip={onFinish} />}
+      {step === 2 && <div key="step-2" className="page-enter"><VideoPage onDone={next} onSkip={next} /></div>}
+      {step === 3 && <div key="step-3" className="page-enter"><ContactsPage onDone={onFinish} onSkip={onFinish} /></div>}
     </div>
   )
 }

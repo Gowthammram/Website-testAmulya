@@ -8,6 +8,7 @@ import type {
   Contact,
   ContactInput,
   Health,
+  LiveTrackState,
   LocationPreview,
   Resource,
   SafetyPlan,
@@ -98,6 +99,21 @@ export const api = {
       method: 'POST',
       ...json({ latitude, longitude, sequence }),
     }),
+
+  liveShareStart: (payload: {
+    sender_name?: string
+    latitude?: number
+    longitude?: number
+    accuracy_m?: number
+  }) => request<{ token: string; active: boolean; updated_at: string }>('/location/share/start', { method: 'POST', ...json(payload) }),
+  liveShareUpdate: (token: string, latitude: number, longitude: number, accuracy_m: number) =>
+    request<{ active: boolean; updated_at: string }>('/location/share/update', {
+      method: 'POST',
+      ...json({ token, latitude, longitude, accuracy_m }),
+    }),
+  liveShareStop: (token: string) =>
+    request<{ active: boolean }>('/location/share/stop', { method: 'POST', ...json({ token }) }),
+  liveShareRead: (token: string) => request<LiveTrackState>(`/location/share/${encodeURIComponent(token)}`),
 
   events: async () => (await request<{ events: AppEvent[] }>('/events')).events,
   deleteAllData: () => request<{ deleted: boolean }>('/data', { method: 'DELETE' }),

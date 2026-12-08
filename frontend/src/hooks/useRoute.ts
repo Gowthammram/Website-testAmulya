@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 
-export type Route = 'home' | 'chat' | 'video' | 'contacts' | 'plan' | 'emergency' | 'settings' | 'welcome'
+export type Route = 'home' | 'chat' | 'video' | 'contacts' | 'plan' | 'emergency' | 'settings' | 'welcome' | 'track'
 
 const ROUTES: Route[] = ['home', 'chat', 'video', 'contacts', 'plan', 'emergency', 'settings', 'welcome']
 
 export function parseRoute(hash: string): Route {
   const name = hash.replace(/^#\/?/, '')
+  if (name.startsWith('track/')) return 'track'
   return (ROUTES as string[]).includes(name) ? (name as Route) : 'home'
+}
+
+export function parseTrackToken(hash: string): string | null {
+  const match = hash.match(/^#\/?track\/([A-Za-z0-9_-]{8,64})/)
+  return match ? match[1] : null
 }
 
 /** A tiny router: the page is chosen from the part of the address after '#'. */

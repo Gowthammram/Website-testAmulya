@@ -36,3 +36,35 @@ export function getPosition(timeoutMs = 10000): Promise<GeoPosition> {
 
 export const QUICK_DEMO_SECONDS = 10
 export const REALISTIC_SECONDS = 300
+export const LIVE_SYNC_MIN_MS = 15_000
+
+/** Throttles server demo updates so continuous watchPosition events do not flood the API. */
+export function shouldSyncLocation(
+  lastSyncedAt: number | null,
+  now: number,
+  minIntervalMs = LIVE_SYNC_MIN_MS,
+): boolean {
+  return lastSyncedAt === null || now - lastSyncedAt >= minIntervalMs
+}
+
+/** Starts live browser location watching after an explicit user opt-in; returns a stop function. */
+export function startLocationWatch(
+  onPosition: (pos: GeoPosition) => void,
+  onError: (message: string) => void,
+): () => void {
+  if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+    onError('This browser does not support location.')
+    return () => undefined
+  }
+  const watchId = navigator.geolocation.watchPosition(
+    (pos) =>
+      onPosition({
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+      }),
+    (err) => onError(describeGeoError(err.code)),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 },
+  )
+  return () => navigator.geolocation.clearWatch(watchId)
+}

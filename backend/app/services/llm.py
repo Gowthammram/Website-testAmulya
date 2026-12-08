@@ -74,6 +74,9 @@ class GeminiClient:
             except Exception as exc:
                 last_error = exc
                 logger.warning(f"Gemini model {m} attempt failed: {exc}")
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status in (401, 403):
+                    break
                 continue
 
         raise LLMUnavailable(f"Gemini error: {last_error}") from last_error
@@ -134,6 +137,9 @@ class GroqClient:
             except Exception as exc:
                 last_error = exc
                 logger.warning(f"Groq model {m} attempt failed: {exc}")
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status in (401, 403):
+                    break
                 continue
 
         raise LLMUnavailable(f"Groq error: {last_error}") from last_error
@@ -187,12 +193,12 @@ def score_support_response(text: str) -> float:
     count = len(words)
     score = 10.0
 
-    # 1. Brevity: penalize overly verbose lectures (>130 words) or too-terse answers (<12 words)
-    if count > 130:
-        score -= min(6.0, (count - 130) * 0.1)
-    elif count < 12:
+    # 1. Brevity: keep natural conversational pacing (avoid verbose lectures >120 words)
+    if count > 120:
+        score -= min(6.0, (count - 120) * 0.1)
+    elif count < 4:
         score -= 4.0
-    elif 30 <= count <= 100:
+    elif 12 <= count <= 95:
         score += 2.0
 
     lower = text.lower()

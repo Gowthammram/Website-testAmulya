@@ -133,6 +133,16 @@ class LocationTests(TempDbCase):
         self.assertIsNone(db.get_contact(self.path))
         self.assertEqual(db.list_events(self.path), [])
 
+    def test_live_track_lifecycle(self):
+        track = db.create_live_track(self.path, "Asha", 12.97, 77.59, 15.0)
+        self.assertTrue(track["active"])
+        updated = db.update_live_track(self.path, track["token"], 12.98, 77.60, 10.0)
+        self.assertIsNotNone(updated)
+        self.assertEqual(updated["latitude"], 12.98)
+        self.assertTrue(db.stop_live_track(self.path, track["token"]))
+        self.assertIsNone(db.update_live_track(self.path, track["token"], 12.99, 77.61, 10.0))
+        self.assertFalse(db.get_live_track(self.path, track["token"])["active"])
+
 
 class EnsembleTests(unittest.TestCase):
     def test_response_scoring(self):

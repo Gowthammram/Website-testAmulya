@@ -82,7 +82,7 @@ export function Dashboard() {
       {/* Radiant Hope Banner */}
       <div className="hope-banner">
         <span className="hope-pill">☀️ A Gentle Reminder of Hope</span>
-        <h2>"{AFFIRMATIONS[affirmationIndex]}"</h2>
+        <h2 key={affirmationIndex} className="thought-reveal">"{AFFIRMATIONS[affirmationIndex]}"</h2>
         <p>Take things one breath, one minute, one day at a time. What would feel most supportive right now?</p>
         <div className="row">
           <button className="btn btn-ghost" onClick={nextAffirmation} style={{ background: 'rgba(255,255,255,0.95)' }}>
@@ -108,7 +108,7 @@ export function Dashboard() {
 
       {/* Interactive Calming Breathing Widget */}
       {showBreathing && (
-        <div className="breathing-box card" aria-live="polite">
+        <div className="breathing-box card panel-reveal" aria-live="polite">
           <h3>Box Breathing for Calm</h3>
           <p className="muted">Follow the circle: Inhale gently for 4, hold for 4, exhale slowly for 6.</p>
           <div className="breathing-circle">

@@ -7,9 +7,19 @@ from pydantic import BaseModel, Field, field_validator
 PHONE_RE = re.compile(r"^\+?[0-9]{7,15}$")
 
 
+def _sanitize_text(text: str) -> str:
+    """Strips null bytes and non-printable control characters."""
+    return "".join(ch for ch in text if ch in "\n\r\t" or ch >= " ").strip()
+
+
 class HistoryItem(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(max_length=2000)
+
+    @field_validator("content")
+    @classmethod
+    def clean_content(cls, v: str) -> str:
+        return _sanitize_text(v)
 
 
 class ChatRequest(BaseModel):
@@ -19,9 +29,10 @@ class ChatRequest(BaseModel):
     @field_validator("message")
     @classmethod
     def not_blank(cls, v: str) -> str:
-        if not v.strip():
+        cleaned = _sanitize_text(v)
+        if not cleaned:
             raise ValueError("message must not be blank")
-        return v.strip()
+        return cleaned
 
 
 class ContactIn(BaseModel):
@@ -33,7 +44,7 @@ class ContactIn(BaseModel):
     @field_validator("name")
     @classmethod
     def clean_name(cls, v: str) -> str:
-        v = v.strip()
+        v = _sanitize_text(v)
         if not v:
             raise ValueError("name must not be blank")
         return v
@@ -49,7 +60,10 @@ class ContactIn(BaseModel):
     @field_validator("relationship")
     @classmethod
     def clean_relationship(cls, v: str | None) -> str | None:
-        return v.strip() or None if v else None
+        if not v:
+            return None
+        cleaned = _sanitize_text(v)
+        return cleaned or None
 
     @field_validator("consent")
     @classmethod
@@ -93,3 +107,18 @@ class LocationPreviewRequest(BaseModel):
 
 class DemoLocationUpdate(LocationPreviewRequest):
     sequence: int = Field(ge=1, le=10000)
+
+
+class LiveShareStartRequest(BaseModel):
+    sender_name: str | None = Field(default=None, max_length=40)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    accuracy_m: float | None = Field(default=None, ge=0, le=100000)
+
+
+class LiveShareUpdateRequest(LocationPreviewRequest):
+    token: str = Field(min_length=8, max_length=64)
+
+
+class LiveShareStopRequest(BaseModel):
+    token: str = Field(min_length=8, max_length=64)

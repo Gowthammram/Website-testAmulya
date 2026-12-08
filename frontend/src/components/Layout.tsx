@@ -47,7 +47,7 @@ export function Layout({ route, children }: LayoutProps) {
         ))}
       </nav>
 
-      <main className="main">{children}</main>
+      <main key={route} className="main page-enter">{children}</main>
 
       <footer className="footer">
         <p><strong>Amulya</strong>: You are valuable, and your story matters. Tomorrow needs you.</p>

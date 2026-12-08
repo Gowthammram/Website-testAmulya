@@ -5,6 +5,7 @@ Data is stored as plain text on your laptop. For production you would add
 accounts and encryption (see docs/PRIVACY.md).
 """
 import json
+import secrets
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
@@ -42,6 +43,15 @@ def init_db(path: str) -> None:
                 kind TEXT NOT NULL,
                 status TEXT NOT NULL,
                 detail TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS live_tracks (
+                token TEXT PRIMARY KEY,
+                sender_name TEXT,
+                latitude REAL,
+                longitude REAL,
+                accuracy_m REAL,
+                active INTEGER NOT NULL DEFAULT 1,
+                updated_at TEXT NOT NULL
             );
             """
         )
@@ -113,4 +123,59 @@ def list_events(path: str, limit: int = 50) -> list[dict]:
 def delete_all_data(path: str) -> None:
     """Used by 'Delete all my data' in Settings."""
     with closing(_connect(path)) as conn, conn:
-        conn.executescript("DELETE FROM contact; DELETE FROM safety_plan; DELETE FROM events;")
+        conn.executescript(
+            "DELETE FROM contact; DELETE FROM safety_plan; DELETE FROM events; DELETE FROM live_tracks;"
+        )
+
+
+# ---- live location sharing links -------------------------------------------
+def create_live_track(
+    path: str,
+    sender_name: str | None = None,
+    latitude: float | None = None,
+    longitude: float | None = None,
+    accuracy_m: float | None = None,
+) -> dict:
+    token = secrets.token_urlsafe(16)
+    updated = _now()
+    with closing(_connect(path)) as conn, conn:
+        conn.execute(
+            """INSERT INTO live_tracks (token, sender_name, latitude, longitude, accuracy_m, active, updated_at)
+               VALUES (?, ?, ?, ?, ?, 1, ?)""",
+            (token, sender_name, latitude, longitude, accuracy_m, updated),
+        )
+    return get_live_track(path, token)  # type: ignore[return-value]
+
+
+def update_live_track(
+    path: str, token: str, latitude: float, longitude: float, accuracy_m: float | None = None
+) -> dict | None:
+    updated = _now()
+    with closing(_connect(path)) as conn, conn:
+        cur = conn.execute(
+            """UPDATE live_tracks SET latitude = ?, longitude = ?, accuracy_m = ?, updated_at = ?
+               WHERE token = ? AND active = 1""",
+            (latitude, longitude, accuracy_m, updated, token),
+        )
+    if cur.rowcount == 0:
+        return None
+    return get_live_track(path, token)
+
+
+def stop_live_track(path: str, token: str) -> bool:
+    with closing(_connect(path)) as conn, conn:
+        cur = conn.execute(
+            "UPDATE live_tracks SET active = 0, updated_at = ? WHERE token = ?",
+            (_now(), token),
+        )
+    return cur.rowcount > 0
+
+
+def get_live_track(path: str, token: str) -> dict | None:
+    with closing(_connect(path)) as conn:
+        row = conn.execute("SELECT * FROM live_tracks WHERE token = ?", (token,)).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    d["active"] = bool(d["active"])
+    return d

@@ -91,3 +91,13 @@ export interface GeoPosition {
   longitude: number
   accuracy: number
 }
+
+export interface LiveTrackState {
+  active: boolean
+  sender_name: string | null
+  latitude: number | null
+  longitude: number | null
+  accuracy_m: number | null
+  maps_link: string | null
+  updated_at: string
+}

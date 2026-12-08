@@ -10,6 +10,9 @@ from app.models.schemas import (
     ChatRequest,
     ContactIn,
     DemoLocationUpdate,
+    LiveShareStartRequest,
+    LiveShareStopRequest,
+    LiveShareUpdateRequest,
     LocationPreviewRequest,
     SafetyPlanIn,
 )
@@ -156,6 +159,59 @@ def location_demo_update(body: DemoLocationUpdate):
 @router.get("/location/config")
 def location_config():
     return {"interval_seconds": get_settings().location_interval_seconds}
+
+
+@router.post("/location/share/start")
+def location_share_start(body: LiveShareStartRequest):
+    track = db.create_live_track(
+        get_settings().db_path,
+        body.sender_name,
+        body.latitude,
+        body.longitude,
+        body.accuracy_m,
+    )
+    return {"token": track["token"], "active": track["active"], "updated_at": track["updated_at"]}
+
+
+@router.post("/location/share/update")
+def location_share_update(body: LiveShareUpdateRequest):
+    track = db.update_live_track(
+        get_settings().db_path,
+        body.token,
+        body.latitude,
+        body.longitude,
+        body.accuracy_m,
+    )
+    if track is None:
+        raise HTTPException(status_code=404, detail="Live location session is not active.")
+    return {"active": track["active"], "updated_at": track["updated_at"]}
+
+
+@router.post("/location/share/stop")
+def location_share_stop(body: LiveShareStopRequest):
+    db.stop_live_track(get_settings().db_path, body.token)
+    return {"active": False}
+
+
+@router.get("/location/share/{token}")
+def location_share_read(token: str):
+    track = db.get_live_track(get_settings().db_path, token)
+    if track is None:
+        raise HTTPException(status_code=404, detail="Live location link not found or expired.")
+    link = (
+        location.maps_link(track["latitude"], track["longitude"])
+        if track["latitude"] is not None and track["longitude"] is not None
+        else None
+    )
+    return {
+        "active": track["active"],
+        "sender_name": track["sender_name"],
+        "latitude": track["latitude"],
+        "longitude": track["longitude"],
+        "accuracy_m": track["accuracy_m"],
+        "maps_link": link,
+        "updated_at": track["updated_at"],
+    }
 
 
 # ---- test events and data deletion -----------------------------------------------------

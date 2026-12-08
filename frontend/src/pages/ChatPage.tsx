@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { ChatLiveLocation } from '../components/ChatLiveLocation'
 import { go } from '../hooks/useRoute'
 import { api } from '../services/api'
-import { LOCAL_FALLBACK_REPLY } from '../services/support'
+import { buildLocalSupportReply } from '../services/support'
 import { loadVideo } from '../services/videoStore'
-import type { ChatMessage } from '../types'
+import type { ChatMessage, GeoPosition } from '../types'
 
 const GREETING =
   "Hi, I'm here to listen. You can tell me how you're feeling, with no pressure. I'm an AI, not a therapist, and I can't replace people who can help in person."
@@ -16,6 +17,7 @@ export function ChatPage() {
   const [loading, setLoading] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [livePos, setLivePos] = useState<GeoPosition | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   async function refreshVideo() {
@@ -62,10 +64,12 @@ export function ChatPage() {
         refreshVideo()
       }
     } catch {
-      // Server unreachable: still give a kind reply and keep help one tap away.
-      setMessages((m) => [...m, { role: 'assistant', content: LOCAL_FALLBACK_REPLY }])
-      setShowHelp(true)
-      refreshVideo()
+      // Server unreachable: respond warmly locally, and surface crisis help only if needed.
+      setMessages((m) => [...m, { role: 'assistant', content: buildLocalSupportReply(text) }])
+      if (isCrisis) {
+        setShowHelp(true)
+        refreshVideo()
+      }
     } finally {
       setLoading(false)
     }
@@ -79,6 +83,7 @@ export function ChatPage() {
   return (
     <section className="chat">
       <h1>Talk it through</h1>
+      <ChatLiveLocation onPositionChange={setLivePos} />
 
       <div className="messages" role="log" aria-live="polite" aria-label="Conversation">
         <div className="bubble bubble-assistant">{GREETING}</div>
@@ -92,7 +97,7 @@ export function ChatPage() {
         {/* Immediate Crisis Support & Personal Video Reminder Card rendered right in the chat stream */}
         {showHelp && (
           <div
-            className="card card-strong"
+            className="card card-strong panel-reveal"
             style={{
               marginTop: '12px',
               marginBottom: '12px',
@@ -141,6 +146,15 @@ export function ChatPage() {
                 >
                   📹 Record or upload my video now
                 </button>
+              </div>
+            )}
+
+            {livePos && (
+              <div className="notice notice-info" style={{ marginTop: '8px', marginBottom: '10px', padding: '10px 14px' }}>
+                <p className="small" style={{ margin: 0 }}>
+                  📍 <strong>Live location active:</strong> {livePos.latitude.toFixed(5)}, {livePos.longitude.toFixed(5)} (±
+                  {Math.round(livePos.accuracy)} m) — ready if you choose to notify a trusted contact.
+                </p>
               </div>
             )}
 
