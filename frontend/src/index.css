@@ -51,19 +51,19 @@ body::after {
   filter: blur(44px);
 }
 body::before {
-  width: 460px;
-  height: 460px;
-  top: -120px;
-  left: -100px;
-  background: radial-gradient(circle, rgba(20, 184, 166, 0.2) 0%, rgba(13, 123, 119, 0.06) 55%, transparent 75%);
+  width: 340px;
+  height: 340px;
+  top: -100px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.14) 0%, rgba(13, 123, 119, 0.04) 55%, transparent 75%);
   animation: driftTeal 22s ease-in-out infinite alternate;
 }
 body::after {
-  width: 420px;
-  height: 420px;
-  bottom: -110px;
-  right: -90px;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(20, 184, 166, 0.08) 55%, transparent 75%);
+  width: 320px;
+  height: 320px;
+  bottom: -90px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, rgba(20, 184, 166, 0.05) 55%, transparent 75%);
   animation: driftGold 26s ease-in-out infinite alternate;
 }
 
@@ -273,22 +273,20 @@ a:hover { color: var(--teal); }
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.25s ease;
   background: radial-gradient(
-    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(13, 148, 136, 0.24),
-    rgba(245, 158, 11, 0.16) 46%,
-    transparent 74%
+    130px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(20, 184, 166, 0.08),
+    rgba(245, 158, 11, 0.04) 45%,
+    transparent 72%
   );
 }
 .card > * { position: relative; z-index: 1; }
-.card:hover,
-.card.is-touched {
-  border-color: rgba(13, 148, 136, 0.52);
-  box-shadow: 0 16px 34px -6px rgba(13, 123, 119, 0.22), 0 0 26px rgba(20, 184, 166, 0.14);
+.card:hover {
+  border-color: rgba(20, 184, 166, 0.42);
+  box-shadow: 0 16px 34px -6px rgba(13, 123, 119, 0.18), 0 0 22px rgba(20, 184, 166, 0.08);
 }
-.card:hover::before,
-.card.is-touched::before { opacity: 1; }
+.card:hover::before { opacity: 1; }
 .card-strong {
   border: 2px solid #fecdd3;
   background: linear-gradient(145deg, #fffafb 0%, #fff1f2 100%);
@@ -296,10 +294,10 @@ a:hover { color: var(--teal); }
 }
 .card-strong::before {
   background: radial-gradient(
-    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(225, 29, 72, 0.18),
-    rgba(245, 158, 11, 0.12) 48%,
-    transparent 74%
+    130px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(225, 29, 72, 0.07),
+    rgba(245, 158, 11, 0.03) 48%,
+    transparent 72%
   );
 }
 
@@ -374,20 +372,18 @@ input:focus, textarea:focus, select:focus {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.25s ease;
   background: radial-gradient(
-    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(253, 224, 71, 0.38),
-    rgba(45, 212, 191, 0.26) 44%,
-    transparent 74%
+    140px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(254, 243, 199, 0.16),
+    rgba(45, 212, 191, 0.08) 42%,
+    transparent 72%
   );
 }
-.hope-banner:hover,
-.hope-banner.is-touched {
-  box-shadow: 0 20px 42px -6px rgba(13, 123, 119, 0.44), 0 0 36px rgba(245, 158, 11, 0.22);
+.hope-banner:hover {
+  box-shadow: 0 20px 42px -6px rgba(13, 123, 119, 0.4), 0 0 34px rgba(245, 158, 11, 0.14);
 }
-.hope-banner:hover::after,
-.hope-banner.is-touched::after { opacity: 1; }
+.hope-banner:hover::after { opacity: 1; }
 .hope-banner > * { position: relative; z-index: 1; }
 .hope-banner h2 { color: #ffffff; font-size: 1.6rem; margin-bottom: 10px; }
 .hope-banner p { color: #e6f6f5; font-size: 1.08rem; max-width: 620px; margin-bottom: 16px; }
@@ -456,29 +452,26 @@ input:focus, textarea:focus, select:focus {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.25s ease;
   background: radial-gradient(
-    240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(13, 148, 136, 0.30),
-    rgba(245, 158, 11, 0.20) 46%,
+    120px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(20, 184, 166, 0.12),
+    rgba(245, 158, 11, 0.06) 46%,
     transparent 74%
   );
 }
 .tile > * { position: relative; z-index: 1; }
-.tile:hover,
-.tile.is-touched {
-  border-color: rgba(13, 148, 136, 0.72);
+.tile:hover {
+  border-color: rgba(20, 184, 166, 0.65);
   transform: translateY(-5px);
-  box-shadow: 0 18px 34px -6px rgba(13, 123, 119, 0.26), 0 0 26px rgba(20, 184, 166, 0.18);
+  box-shadow: 0 18px 34px -6px rgba(13, 123, 119, 0.22), 0 0 24px rgba(20, 184, 166, 0.12);
 }
-.tile:hover::before,
-.tile.is-touched::before { opacity: 1; }
+.tile:hover::before { opacity: 1; }
 .tile-icon {
   font-size: 1.85rem; margin-bottom: 2px; display: inline-block; align-self: flex-start;
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.tile:hover .tile-icon,
-.tile.is-touched .tile-icon { transform: scale(1.14) translateY(-2px); }
+.tile:hover .tile-icon { transform: scale(1.14) translateY(-2px); }
 .tile-title { font-weight: 700; color: var(--navy); font-size: 1.1rem; }
 .tile-text { color: var(--muted); font-size: 0.92rem; }
 .badge {
@@ -643,7 +636,7 @@ input:focus, textarea:focus, select:focus {
   .live-location-btn { width: 100%; }
 }
 
-/* Interactive Hover & Touch Glow (vivid morning-light aura, no ring) */
+/* Interactive Hover Glow (no ring) */
 .cursor-layer {
   position: fixed;
   inset: 0;
@@ -655,41 +648,46 @@ input:focus, textarea:focus, select:focus {
   position: fixed;
   top: 0;
   left: 0;
-  width: 300px;
-  height: 300px;
-  margin: -150px 0 0 -150px;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(13, 148, 136, 0.34) 0%,
-    rgba(245, 158, 11, 0.22) 42%,
-    rgba(20, 184, 166, 0.10) 64%,
-    transparent 78%
+    rgba(20, 184, 166, 0.12) 0%,
+    rgba(245, 158, 11, 0.06) 44%,
+    transparent 70%
   );
-  filter: blur(8px);
+  filter: blur(10px);
   opacity: 0;
   will-change: transform, opacity;
-  transition: opacity 0.22s ease, background 0.22s ease;
+  transition: opacity 0.25s ease, background 0.25s ease;
 }
 .cursor-aura[data-visible='true'] { opacity: 1; }
 .cursor-aura[data-mode='interactive'] {
   background: radial-gradient(
     circle,
-    rgba(13, 148, 136, 0.44) 0%,
-    rgba(245, 158, 11, 0.30) 44%,
-    rgba(20, 184, 166, 0.14) 68%,
-    transparent 80%
+    rgba(20, 184, 166, 0.16) 0%,
+    rgba(245, 158, 11, 0.08) 46%,
+    transparent 72%
   );
 }
 .cursor-aura[data-mode='help'] {
   background: radial-gradient(
     circle,
-    rgba(225, 29, 72, 0.38) 0%,
-    rgba(245, 158, 11, 0.20) 44%,
-    transparent 76%
+    rgba(225, 29, 72, 0.14) 0%,
+    rgba(244, 63, 94, 0.06) 46%,
+    transparent 70%
   );
 }
-.cursor-aura[data-mode='text'] { opacity: 0.45; }
+.cursor-aura[data-mode='text'] { opacity: 0.22; }
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-layer,
+  .tile::before,
+  .card::before,
+  .hope-banner::after { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
