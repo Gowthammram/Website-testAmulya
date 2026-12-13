@@ -80,22 +80,22 @@ body {
 }
 
 .fluid-orb-a {
-  width: 340px;
-  height: 340px;
-  top: -100px;
-  left: -90px;
-  background: rgba(20, 184, 166, 0.14);
-  filter: blur(70px);
+  width: 300px;
+  height: 300px;
+  top: -90px;
+  left: -80px;
+  background: rgba(20, 184, 166, 0.22);
+  filter: blur(54px);
   animation: fluidFloatA 18s ease-in-out infinite;
 }
 
 .fluid-orb-b {
-  width: 320px;
-  height: 320px;
+  width: 280px;
+  height: 280px;
   top: 20%;
-  right: -90px;
-  background: rgba(245, 158, 11, 0.11);
-  filter: blur(75px);
+  right: -80px;
+  background: rgba(245, 158, 11, 0.18);
+  filter: blur(58px);
   animation: fluidFloatB 22s ease-in-out infinite;
 }
 
@@ -103,12 +103,12 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.35s ease;
   background: radial-gradient(
-    220px circle at var(--cursor-x, 50%) var(--cursor-y, 30%),
-    rgba(20, 184, 166, 0.09),
-    rgba(245, 158, 11, 0.05) 42%,
-    transparent 72%
+    160px circle at var(--cursor-x, 50%) var(--cursor-y, 30%),
+    rgba(20, 184, 166, 0.16),
+    rgba(245, 158, 11, 0.09) 45%,
+    transparent 74%
   );
 }
 
@@ -339,30 +339,30 @@ a:hover { color: var(--teal); }
   opacity: 0;
   transition: opacity 0.25s ease;
   background: radial-gradient(
-    140px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(20, 184, 166, 0.08),
-    rgba(245, 158, 11, 0.04) 45%,
-    transparent 72%
+    160px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(20, 184, 166, 0.18),
+    rgba(245, 158, 11, 0.1) 45%,
+    transparent 74%
   );
 }
 .card > * { position: relative; z-index: 1; }
 .card:hover {
-  border-color: rgba(20, 184, 166, 0.45);
+  border-color: rgba(20, 184, 166, 0.52);
   transform: translateY(-2px);
-  box-shadow: 0 16px 34px -6px rgba(13, 123, 119, 0.18), 0 0 22px rgba(20, 184, 166, 0.08);
+  box-shadow: 0 16px 34px -6px rgba(13, 123, 119, 0.22), 0 0 26px rgba(20, 184, 166, 0.14);
 }
 .card:hover::before { opacity: 1; }
 .card-strong {
   border: 2px solid #fecdd3;
   background: linear-gradient(145deg, #fffafb 0%, #fff1f2 100%);
-  box-shadow: 0 10px 25px -4px rgba(225, 29, 72, 0.12);
+  box-shadow: 0 10px 25px -4px rgba(225, 29, 72, 0.14);
 }
 .card-strong::before {
   background: radial-gradient(
-    140px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(225, 29, 72, 0.06),
-    rgba(245, 158, 11, 0.03) 48%,
-    transparent 72%
+    160px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(225, 29, 72, 0.14),
+    rgba(245, 158, 11, 0.08) 48%,
+    transparent 74%
   );
 }
 
@@ -439,14 +439,14 @@ input:focus, textarea:focus, select:focus {
   opacity: 0;
   transition: opacity 0.25s ease;
   background: radial-gradient(
-    140px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(254, 243, 199, 0.1),
-    rgba(45, 212, 191, 0.06) 42%,
-    transparent 72%
+    170px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(254, 243, 199, 0.28),
+    rgba(45, 212, 191, 0.16) 44%,
+    transparent 74%
   );
 }
 .hope-banner:hover {
-  box-shadow: 0 20px 42px -6px rgba(13, 123, 119, 0.4), 0 0 34px rgba(245, 158, 11, 0.14);
+  box-shadow: 0 20px 44px -6px rgba(13, 123, 119, 0.44), 0 0 38px rgba(245, 158, 11, 0.18);
 }
 .hope-banner:hover::after { opacity: 1; }
 .hope-banner > * { position: relative; z-index: 1; }
@@ -519,17 +519,17 @@ input:focus, textarea:focus, select:focus {
   opacity: 0;
   transition: opacity 0.25s ease;
   background: radial-gradient(
-    140px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(20, 184, 166, 0.1),
-    rgba(245, 158, 11, 0.05) 46%,
+    150px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(20, 184, 166, 0.22),
+    rgba(245, 158, 11, 0.12) 46%,
     transparent 74%
   );
 }
 .tile > * { position: relative; z-index: 1; }
 .tile:hover {
-  border-color: rgba(20, 184, 166, 0.65);
+  border-color: rgba(13, 148, 136, 0.72);
   transform: translateY(-5px);
-  box-shadow: 0 18px 34px -6px rgba(13, 123, 119, 0.22), 0 0 24px rgba(20, 184, 166, 0.12);
+  box-shadow: 0 18px 34px -6px rgba(13, 123, 119, 0.26), 0 0 28px rgba(20, 184, 166, 0.18);
 }
 .tile:hover::before { opacity: 1; }
 .tile-icon {
@@ -701,7 +701,7 @@ input:focus, textarea:focus, select:focus {
   .live-location-btn { width: 100%; }
 }
 
-/* Small, crisp, clearly visible cursor circle with transparent center (never blurs or washes out text) */
+/* Small, clearly visible glowing cursor circle (soft blurred halo ::before + sharp 24px ring ::after) */
 .cursor-layer {
   position: fixed;
   inset: 0;
@@ -713,49 +713,86 @@ input:focus, textarea:focus, select:focus {
   position: fixed;
   top: 0;
   left: 0;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
   border-radius: 50%;
-  border: 1.5px solid rgba(13, 123, 119, 0.65);
-  background: radial-gradient(
-    circle,
-    rgba(20, 184, 166, 0.06) 0%,
-    rgba(245, 158, 11, 0.03) 55%,
-    transparent 75%
-  );
-  box-shadow: 0 0 10px rgba(20, 184, 166, 0.22);
   opacity: 0;
   will-change: transform, opacity;
-  transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease;
+  transition: opacity 0.22s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease;
+}
+.cursor-aura::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(20, 184, 166, 0.05) 0%,
+    rgba(20, 184, 166, 0.24) 28%,
+    rgba(245, 158, 11, 0.14) 52%,
+    transparent 74%
+  );
+  filter: blur(6px);
+  transition: background 0.22s ease;
+}
+.cursor-aura::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(13, 123, 119, 0.6);
+  box-shadow: 0 0 10px rgba(20, 184, 166, 0.35);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease;
 }
 .cursor-aura[data-visible='true'] { opacity: 1; }
 .cursor-aura[data-mode='interactive'] {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-color: rgba(13, 148, 136, 0.85);
+  width: 98px;
+  height: 98px;
+  margin: -49px 0 0 -49px;
+}
+.cursor-aura[data-mode='interactive']::before {
   background: radial-gradient(
     circle,
-    rgba(20, 184, 166, 0.08) 0%,
-    rgba(245, 158, 11, 0.04) 55%,
+    rgba(20, 184, 166, 0.07) 0%,
+    rgba(13, 148, 136, 0.32) 30%,
+    rgba(245, 158, 11, 0.18) 54%,
     transparent 75%
   );
-  box-shadow: 0 0 12px rgba(20, 184, 166, 0.28);
+}
+.cursor-aura[data-mode='interactive']::after {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-color: rgba(13, 148, 136, 0.82);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.45);
 }
 .cursor-aura[data-mode='help'] {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-color: rgba(225, 29, 72, 0.82);
+  width: 98px;
+  height: 98px;
+  margin: -49px 0 0 -49px;
+}
+.cursor-aura[data-mode='help']::before {
   background: radial-gradient(
     circle,
-    rgba(225, 29, 72, 0.08) 0%,
-    transparent 72%
+    rgba(225, 29, 72, 0.07) 0%,
+    rgba(225, 29, 72, 0.28) 30%,
+    rgba(245, 158, 11, 0.14) 54%,
+    transparent 74%
   );
-  box-shadow: 0 0 12px rgba(225, 29, 72, 0.28);
 }
-.cursor-aura[data-mode='text'] { opacity: 0.3; }
+.cursor-aura[data-mode='help']::after {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-color: rgba(225, 29, 72, 0.8);
+  box-shadow: 0 0 12px rgba(225, 29, 72, 0.42);
+}
+.cursor-aura[data-mode='text'] { opacity: 0.35; }
 
 @media (hover: none), (pointer: coarse) {
   .cursor-layer,

@@ -237,10 +237,10 @@ export function CursorEffect() {
   useEffect(() => {
     if (!enabled) return
 
-    let targetX = -14
-    let targetY = -14
-    let auraX = -14
-    let auraY = -14
+    let targetX = -42
+    let targetY = -42
+    let auraX = -42
+    let auraY = -42
     let visible = false
     let rafId = 0
 
