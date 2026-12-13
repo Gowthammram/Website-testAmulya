@@ -701,7 +701,7 @@ input:focus, textarea:focus, select:focus {
   .live-location-btn { width: 100%; }
 }
 
-/* Small, clearly visible glowing cursor circle (soft blurred halo ::before + sharp 24px ring ::after) */
+/* Small, clearly visible glowing cursor aura (no ring; low center alpha keeps text readable) */
 .cursor-layer {
   position: fixed;
   inset: 0;
@@ -728,26 +728,13 @@ input:focus, textarea:focus, select:focus {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(20, 184, 166, 0.05) 0%,
+    rgba(20, 184, 166, 0.08) 0%,
     rgba(20, 184, 166, 0.24) 28%,
     rgba(245, 158, 11, 0.14) 52%,
     transparent 74%
   );
   filter: blur(6px);
   transition: background 0.22s ease;
-}
-.cursor-aura::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(13, 123, 119, 0.6);
-  box-shadow: 0 0 10px rgba(20, 184, 166, 0.35);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease;
 }
 .cursor-aura[data-visible='true'] { opacity: 1; }
 .cursor-aura[data-mode='interactive'] {
@@ -758,18 +745,11 @@ input:focus, textarea:focus, select:focus {
 .cursor-aura[data-mode='interactive']::before {
   background: radial-gradient(
     circle,
-    rgba(20, 184, 166, 0.07) 0%,
+    rgba(20, 184, 166, 0.1) 0%,
     rgba(13, 148, 136, 0.32) 30%,
     rgba(245, 158, 11, 0.18) 54%,
     transparent 75%
   );
-}
-.cursor-aura[data-mode='interactive']::after {
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-color: rgba(13, 148, 136, 0.82);
-  box-shadow: 0 0 12px rgba(20, 184, 166, 0.45);
 }
 .cursor-aura[data-mode='help'] {
   width: 98px;
@@ -779,18 +759,11 @@ input:focus, textarea:focus, select:focus {
 .cursor-aura[data-mode='help']::before {
   background: radial-gradient(
     circle,
-    rgba(225, 29, 72, 0.07) 0%,
+    rgba(225, 29, 72, 0.09) 0%,
     rgba(225, 29, 72, 0.28) 30%,
     rgba(245, 158, 11, 0.14) 54%,
     transparent 74%
   );
-}
-.cursor-aura[data-mode='help']::after {
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-color: rgba(225, 29, 72, 0.8);
-  box-shadow: 0 0 12px rgba(225, 29, 72, 0.42);
 }
 .cursor-aura[data-mode='text'] { opacity: 0.35; }
 
