@@ -117,7 +117,7 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  opacity: 0.78;
+  opacity: 0.92;
 }
 
 @keyframes fluidFloatA {
@@ -495,7 +495,11 @@ input:focus, textarea:focus, select:focus {
   100% { transform: scale(0.95); opacity: 0.65; }
 }
 
-/* Dashboard Tiles (Portfolio InteractiveCards) */
+/* Dashboard Tiles (Portfolio InteractiveCards with calm staggered float) */
+@keyframes tileFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
 .tile {
   position: relative; overflow: hidden;
@@ -506,11 +510,18 @@ input:focus, textarea:focus, select:focus {
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease, opacity 0.55s ease;
   animation: gentleRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.tile:nth-child(2) { animation-delay: 0.04s; }
-.tile:nth-child(3) { animation-delay: 0.08s; }
-.tile:nth-child(4) { animation-delay: 0.12s; }
-.tile:nth-child(5) { animation-delay: 0.16s; }
-.tile:nth-child(6) { animation-delay: 0.2s; }
+.grid .tile {
+  animation: gentleRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both, tileFloat 6s ease-in-out infinite;
+}
+.grid .tile:nth-child(2) { animation-delay: 0.04s, 0.9s; }
+.grid .tile:nth-child(3) { animation-delay: 0.08s, 1.8s; }
+.grid .tile:nth-child(4) { animation-delay: 0.12s, 2.7s; }
+.grid .tile:nth-child(5) { animation-delay: 0.16s, 3.6s; }
+.grid .tile:nth-child(6) { animation-delay: 0.2s, 4.5s; }
+.grid .tile:hover,
+.grid .tile:focus-visible {
+  animation-play-state: running, paused;
+}
 .tile::before {
   content: '';
   position: absolute;
@@ -781,6 +792,7 @@ input:focus, textarea:focus, select:focus {
   .hope-banner::before,
   .breathing-circle::after { animation: none !important; }
   .reveal-pending { opacity: 1 !important; transform: none !important; }
+  .grid .tile { translate: none !important; }
   .cursor-layer,
   .backdrop-cursor-glow,
   .particle-canvas,

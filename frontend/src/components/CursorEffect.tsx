@@ -134,20 +134,20 @@ export function CursorEffect() {
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const count = isMobile ? 20 : 40
-      const speedScale = isMobile ? 0.25 : 0.36
+      const count = isMobile ? 38 : 78
+      const speedScale = isMobile ? 0.32 : 0.44
 
       nodes = Array.from({ length: count }, (_, idx) => ({
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * speedScale,
         vy: (Math.random() - 0.5) * speedScale,
-        radius: 1.2 + Math.random() * 1.4,
+        radius: 1.5 + Math.random() * 2.0,
         useGold: idx % 3 === 0,
       }))
     }
 
-    const maxLinkDist = 115
+    const maxLinkDist = 125
 
     const tick = () => {
       if (document.hidden) {
@@ -169,8 +169,8 @@ export function CursorEffect() {
           const dx = a.x - pointer.x
           const dy = a.y - pointer.y
           const dist = Math.hypot(dx, dy)
-          if (dist < 125 && dist > 1) {
-            const push = (1 - dist / 125) * 0.42
+          if (dist < 130 && dist > 1) {
+            const push = (1 - dist / 130) * 0.45
             a.x += (dx / dist) * push
             a.y += (dy / dist) * push
           }
@@ -178,19 +178,19 @@ export function CursorEffect() {
 
         ctx.beginPath()
         ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2)
-        ctx.fillStyle = a.useGold ? 'rgba(217, 119, 6, 0.28)' : 'rgba(13, 123, 119, 0.30)'
+        ctx.fillStyle = a.useGold ? 'rgba(217, 119, 6, 0.38)' : 'rgba(13, 123, 119, 0.42)'
         ctx.fill()
 
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j]
           const dist = Math.hypot(a.x - b.x, a.y - b.y)
           if (dist < maxLinkDist) {
-            const alpha = (1 - dist / maxLinkDist) * 0.13
+            const alpha = (1 - dist / maxLinkDist) * 0.16
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
             ctx.lineTo(b.x, b.y)
             ctx.strokeStyle = `rgba(20, 184, 166, ${alpha.toFixed(3)})`
-            ctx.lineWidth = 0.75
+            ctx.lineWidth = 0.8
             ctx.stroke()
           }
         }
