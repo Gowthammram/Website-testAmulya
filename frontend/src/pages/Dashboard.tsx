@@ -148,22 +148,24 @@ export function Dashboard() {
         <p>Take things one breath, one minute, one day at a time. What would feel most supportive right now?</p>
         <div className="row">
           <button
-            className="btn btn-primary"
+            className="btn btn-ghost"
             onClick={nextAffirmation}
             disabled={loadingThought}
+            style={{ background: 'rgba(255,255,255,0.95)' }}
           >
             {loadingThought ? '✨ Finding a new thought…' : '✨ Another thought'}
           </button>
           <button
             className="btn"
             onClick={() => setShowBreathing(!showBreathing)}
+            style={{ background: 'rgba(255,255,255,0.95)', borderColor: 'transparent' }}
           >
             {showBreathing ? 'Close breathing exercise' : '🌬️ Take a 30s breathing pause'}
           </button>
           <a
             className="btn btn-ghost"
             href="#/welcome"
-            style={{ textDecoration: 'none' }}
+            style={{ background: 'rgba(255,255,255,0.95)', textDecoration: 'none' }}
             title="Replay the introductory welcome guide"
           >
             👋 Welcome Tour

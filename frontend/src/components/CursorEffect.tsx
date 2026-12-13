@@ -38,10 +38,10 @@ interface ParticleNode {
   vx: number
   vy: number
   radius: number
-  useCyan: boolean
+  useGold: boolean
 }
 
-/** Portfolio-style ambient cyber-glass backdrop, subtle particle field, and small crisp cursor circle. */
+/** Portfolio-inspired fluid backdrop, interactive particles, scroll reveals, and small crisp cursor circle in Amulya's original colors. */
 export function CursorEffect() {
   const [enabled, setEnabled] = useState(canUseHoverCursor)
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
@@ -67,7 +67,48 @@ export function CursorEffect() {
     }
   }, [])
 
-  // Lightweight 2D ambient particle field matching the Portfolio aesthetic
+  // Portfolio-style ScrollReveal for cards & tiles as you scroll down
+  useEffect(() => {
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') return
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed')
+            io.unobserve(entry.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+    )
+
+    const registerElements = () => {
+      const items = document.querySelectorAll<HTMLElement>('.card:not(.crisis-card), .tile')
+      items.forEach((el) => {
+        if (el.dataset.revealBound === 'true') return
+        el.dataset.revealBound = 'true'
+        const rect = el.getBoundingClientRect()
+        if (rect.top < window.innerHeight * 0.95) {
+          el.classList.add('is-revealed')
+        } else {
+          el.classList.add('reveal-pending')
+          io.observe(el)
+        }
+      })
+    }
+
+    registerElements()
+    const mo = new MutationObserver(() => registerElements())
+    mo.observe(document.body, { childList: true, subtree: true })
+
+    return () => {
+      io.disconnect()
+      mo.disconnect()
+    }
+  }, [reducedMotion])
+
+  // Lightweight 2D ambient particle field (Amulya teal & warm gold)
   useEffect(() => {
     if (reducedMotion) return
     const canvas = canvasRef.current
@@ -93,20 +134,20 @@ export function CursorEffect() {
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const count = isMobile ? 22 : 42
-      const speedScale = isMobile ? 0.25 : 0.35
+      const count = isMobile ? 20 : 40
+      const speedScale = isMobile ? 0.25 : 0.36
 
       nodes = Array.from({ length: count }, (_, idx) => ({
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * speedScale,
         vy: (Math.random() - 0.5) * speedScale,
-        radius: 1.0 + Math.random() * 1.2,
-        useCyan: idx % 3 === 0,
+        radius: 1.2 + Math.random() * 1.4,
+        useGold: idx % 3 === 0,
       }))
     }
 
-    const maxLinkDist = 110
+    const maxLinkDist = 115
 
     const tick = () => {
       if (document.hidden) {
@@ -128,8 +169,8 @@ export function CursorEffect() {
           const dx = a.x - pointer.x
           const dy = a.y - pointer.y
           const dist = Math.hypot(dx, dy)
-          if (dist < 120 && dist > 1) {
-            const push = (1 - dist / 120) * 0.4
+          if (dist < 125 && dist > 1) {
+            const push = (1 - dist / 125) * 0.42
             a.x += (dx / dist) * push
             a.y += (dy / dist) * push
           }
@@ -137,19 +178,19 @@ export function CursorEffect() {
 
         ctx.beginPath()
         ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2)
-        ctx.fillStyle = a.useCyan ? 'rgba(0, 229, 255, 0.36)' : 'rgba(0, 255, 136, 0.34)'
+        ctx.fillStyle = a.useGold ? 'rgba(217, 119, 6, 0.28)' : 'rgba(13, 123, 119, 0.30)'
         ctx.fill()
 
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j]
           const dist = Math.hypot(a.x - b.x, a.y - b.y)
           if (dist < maxLinkDist) {
-            const alpha = (1 - dist / maxLinkDist) * 0.12
+            const alpha = (1 - dist / maxLinkDist) * 0.13
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
             ctx.lineTo(b.x, b.y)
-            ctx.strokeStyle = `rgba(0, 255, 136, ${alpha.toFixed(3)})`
-            ctx.lineWidth = 0.7
+            ctx.strokeStyle = `rgba(20, 184, 166, ${alpha.toFixed(3)})`
+            ctx.lineWidth = 0.75
             ctx.stroke()
           }
         }
