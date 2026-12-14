@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AmulyaLogoCard } from '../components/LogoIntro'
 import { ContactsPage } from './ContactsPage'
 import { VideoPage } from './VideoPage'
 
@@ -31,7 +32,9 @@ export function Onboarding({ onFinish }: OnboardingProps) {
 
       {step === 0 && (
         <section key="step-0" className="hero page-enter">
-          <img src="/logo.png" alt="Amulya logo" className="hero-logo" />
+          <div className="hero-logo hero-logo-3d">
+            <AmulyaLogoCard className="hero-logo-card" compact />
+          </div>
           <h1 className="hero-name">AMULYA</h1>
           <p className="hero-tag">Every Life Is Priceless.</p>
           <p className="lead">

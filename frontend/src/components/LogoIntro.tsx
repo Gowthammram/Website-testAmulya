@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Ref } from 'react'
 
 export type IntroPhase = 'measuring' | 'entering' | 'spinning' | 'returning' | 'done'
 
@@ -71,6 +72,36 @@ function prefersReducedMotion(): boolean {
 
 function findTargetLogo(): HTMLElement | null {
   return document.querySelector<HTMLElement>('.hero-logo, .brand-logo')
+}
+
+interface AmulyaLogoCardProps {
+  className?: string
+  cardRef?: Ref<HTMLDivElement>
+  compact?: boolean
+}
+
+/** Two-sided 3D logo card so front-and-back flips stay readable on both faces. */
+export function AmulyaLogoCard({ className = '', cardRef, compact = false }: AmulyaLogoCardProps) {
+  return (
+    <div ref={cardRef} className={`logo-intro-card${className ? ` ${className}` : ''}`}>
+      <div className="logo-intro-face logo-intro-face-front">
+        <img
+          src="/logo.png"
+          alt="Amulya logo"
+          decoding="sync"
+          className="logo-intro-img"
+        />
+      </div>
+      <div
+        className={`logo-intro-face logo-intro-face-back${compact ? ' is-compact' : ''}`}
+        aria-hidden="true"
+      >
+        <div className="logo-intro-back-sun" />
+        <span className="logo-intro-back-title">AMULYA</span>
+        <span className="logo-intro-back-tag">Every Life Is Priceless</span>
+      </div>
+    </div>
+  )
 }
 
 interface LogoIntroProps {
@@ -246,24 +277,10 @@ export function LogoIntro({ enabled = true }: LogoIntroProps) {
         style={{ width: `${showcaseSize}px`, height: `${showcaseSize}px` }}
       >
         <div className="logo-intro-glow" aria-hidden="true" />
-        <div
-          ref={cardRef}
-          className={`logo-intro-card${phase === 'entering' ? ' is-arriving' : ''}${phase === 'spinning' ? ' is-flipping' : ''}`}
-        >
-          <div className="logo-intro-face logo-intro-face-front">
-            <img
-              src="/logo.png"
-              alt="Amulya logo"
-              decoding="sync"
-              className="logo-intro-img"
-            />
-          </div>
-          <div className="logo-intro-face logo-intro-face-back" aria-hidden="true">
-            <div className="logo-intro-back-sun" />
-            <span className="logo-intro-back-title">AMULYA</span>
-            <span className="logo-intro-back-tag">Every Life Is Priceless</span>
-          </div>
-        </div>
+        <AmulyaLogoCard
+          cardRef={cardRef}
+          className={`${phase === 'entering' ? 'is-arriving' : ''}${phase === 'spinning' ? ' is-flipping' : ''}`.trim()}
+        />
       </div>
 
       <p className="logo-intro-hint">Click anywhere to enter</p>
