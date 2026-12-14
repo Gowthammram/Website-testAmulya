@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CursorEffect } from './components/CursorEffect'
 import { Layout } from './components/Layout'
+import { LogoIntro } from './components/LogoIntro'
 import { useRoute } from './hooks/useRoute'
 import { ChatPage } from './pages/ChatPage'
 import { ContactsPage } from './pages/ContactsPage'
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <>
       <CursorEffect />
+      <LogoIntro enabled={route !== 'emergency'} />
       {showOnboarding ? (
         <Onboarding
           onFinish={() => {
